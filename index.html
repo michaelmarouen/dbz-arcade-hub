@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salle d'Entraînement — Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Bangers&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #05040a;
+    --void-2: #0c0a18;
+    --ki-orange: #ff8a1e;
+    --ki-orange-light: #ffc266;
+    --ki-gold: #ffd447;
+    --saiyan-blue: #2fb8ff;
+    --dragon-red: #ff3b30;
+    --text-main: #fff6e6;
+    --text-muted: #a99b8a;
+    --panel: rgba(20, 16, 28, 0.72);
+    --panel-border: rgba(255, 180, 80, 0.28);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--void);
+    color: var(--text-main);
+    font-family: 'Saira Condensed', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* --- Scène : ciel de bataille + horizon montagneux stylisé + aura pulsante --- */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% 15%, rgba(255, 138, 30, 0.35), transparent 60%),
+      radial-gradient(ellipse 1400px 900px at 50% 120%, rgba(47, 184, 255, 0.10), transparent 65%),
+      linear-gradient(180deg, #1a0f1e 0%, #120a1c 35%, #0a0714 65%, #050409 100%);
+    animation: auraPulse 7s ease-in-out infinite;
+  }
+  @keyframes auraPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.12); }
+  }
+
+  .bg-hall {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image: var(--bg-hall-url, none);
+    background-size: cover;
+    background-position: center 40%;
+    opacity: 0.42;
+    mix-blend-mode: screen;
+  }
+
+  .bg-hall::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5,4,10,0.15) 0%, rgba(5,4,10,0.55) 55%, rgba(5,4,10,0.95) 100%);
+  }
+
+  /* Silhouette de montagnes flottantes (fallback vectoriel, toujours visible
+     meme si l'image de fond met du temps a charger) */
+  .mountains {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 38vh;
+    z-index: 0;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Particules de Ki montantes (CSS pur, pas de JS necessaire pour l'effet
+     de base -- gout DBZ "aura d'energie qui s'eleve") */
+  .ki-particles {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ki-particle {
+    position: absolute;
+    bottom: -20px;
+    width: var(--size, 6px);
+    height: var(--size, 6px);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, var(--ki-gold) 40%, transparent 75%);
+    box-shadow: 0 0 10px 2px rgba(255, 180, 50, 0.55);
+    animation: rise var(--dur, 9s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    left: var(--x, 50%);
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    8% { opacity: 0.9; }
+    50% { transform: translateY(-52vh) translateX(12px) scale(0.8); }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100vh) translateX(-8px) scale(0.3); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ki-particle, .sky { animation: none; }
+  }
+
+  /* --- Structure --- */
+  #app {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(20px, 5vw, 56px) clamp(16px, 5vw, 40px) 60px;
+  }
+
+  header.hero {
+    text-align: center;
+    margin-bottom: clamp(32px, 6vw, 56px);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--ki-orange-light);
+    padding: 6px 18px;
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    background: var(--panel);
+    backdrop-filter: blur(6px);
+  }
+  .eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ki-gold);
+    box-shadow: 0 0 8px 2px var(--ki-gold);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  h1.title {
+    font-family: 'Bangers', 'Saira Condensed', sans-serif;
+    font-weight: 400;
+    font-size: clamp(2.4rem, 8vw, 4.6rem);
+    line-height: 1.02;
+    margin: 18px 0 10px;
+    letter-spacing: 0.02em;
+    background: linear-gradient(180deg, #fff7e0 0%, var(--ki-gold) 45%, var(--ki-orange) 80%, var(--dragon-red) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 40px rgba(255, 150, 40, 0.35);
+    -webkit-text-stroke: 1.5px rgba(120, 40, 0, 0.4);
+  }
+
+  p.subtitle {
+    color: var(--text-muted);
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    max-width: 46ch;
+    margin: 0 auto;
+  }
+
+  /* Jauge de "power level" decorative, pur style DBZ scouter */
+  .power-scanner {
+    margin: 26px auto 0;
+    max-width: 360px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--saiyan-blue);
+    letter-spacing: 0.08em;
+  }
+  .power-scanner .bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 4px;
+    background: rgba(47, 184, 255, 0.15);
+    overflow: hidden;
+    position: relative;
+  }
+  .power-scanner .bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, var(--saiyan-blue), transparent);
+    animation: scan 2.4s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(360%); }
+  }
+
+  /* --- Grille de cartes --- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: clamp(18px, 3vw, 28px);
+  }
+
+  .card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(6px);
+    isolation: isolate;
+    opacity: 0;
+    transform: translateY(28px);
+    animation: cardIn 0.7s cubic-bezier(.2,.8,.2,1) forwards;
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.18s; }
+  .card:nth-child(3) { animation-delay: 0.31s; }
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: var(--card-bg, none);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.55;
+    transform: scale(1.08);
+    transition: transform 0.6s ease, opacity 0.4s ease;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg, rgba(8,6,14,0.15) 0%, rgba(8,6,14,0.55) 55%, rgba(6,4,10,0.94) 100%);
+  }
+
+  .card:hover, .card:focus-within {
+    transform: translateY(-6px);
+    border-color: var(--card-accent, var(--ki-orange));
+    box-shadow: 0 18px 42px -12px rgba(0,0,0,0.6), 0 0 0 1px var(--card-accent, var(--ki-orange)) inset, 0 0 40px -6px var(--card-accent, var(--ki-orange));
+  }
+  .card:hover::before { transform: scale(1.14); opacity: 0.72; }
+
+  .card-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    padding: 22px 22px 24px;
+  }
+
+  .card-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--card-accent, var(--ki-orange));
+    color: var(--card-accent, var(--ki-orange));
+  }
+
+  .card-icon {
+    font-size: 2.4rem;
+    margin: 14px 0 6px;
+    filter: drop-shadow(0 0 14px var(--card-accent, var(--ki-orange)));
+  }
+
+  .card h2 {
+    font-family: 'Bangers', sans-serif;
+    font-weight: 400;
+    font-size: 1.7rem;
+    letter-spacing: 0.02em;
+    margin: 0 0 8px;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+
+  .card p.desc {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin: 0 0 18px;
+    flex: 1;
+  }
+
+  .card .meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tag {
+    font-size: 0.7rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .btn-play {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Saira Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #1a0d00;
+    background: linear-gradient(180deg, var(--ki-gold) 0%, var(--card-accent, var(--ki-orange)) 100%);
+    box-shadow: 0 8px 18px -6px var(--card-accent, var(--ki-orange)), inset 0 1px 0 rgba(255,255,255,0.5);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-play:hover { transform: translateY(-2px) scale(1.02); }
+  .btn-play:active { transform: translateY(0) scale(0.98); }
+  .btn-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  .btn-play .flash {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.85), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .btn-play:hover .flash { opacity: 1; }
+
+  /* --- Footer --- */
+  footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-top: 50px;
+    letter-spacing: 0.04em;
+  }
+  footer .divider {
+    width: 80px;
+    height: 2px;
+    margin: 0 auto 16px;
+    background: linear-gradient(90deg, transparent, var(--ki-orange), transparent);
+  }
+
+  @media (max-width: 480px) {
+    .card-body { min-height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="bg-hall" id="bgHall"></div>
+<div class="ki-particles" id="kiParticles"></div>
+
+<div id="app">
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span> Salle d'entraînement ouverte</span>
+    <h1 class="title">ARÈNE DE JEUX</h1>
+    <p class="subtitle">Trois défis, trois épreuves. Choisis ton entraînement et prouve ton niveau de combat.</p>
+    <div class="power-scanner">
+      <span>PWR</span>
+      <span class="bar"></span>
+      <span>SCAN</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <article class="card" style="--card-accent: var(--dragon-red); --card-bg: url('assets/card_connect4.png');">
+      <div class="card-body">
+        <span class="card-kicker">Défi n°1</span>
+        <div class="card-icon">🔴🟡</div>
+        <h2>Puissance 4</h2>
+        <p class="desc">Aligne quatre pastilles avant ton adversaire. Stratégie et anticipation, comme un vrai combat tactique.</p>
+        <div class="meta">
+          <span class="tag">2 joueurs</span>
+          <span class="tag">Stratégie</span>
+        </div>
+        <a class="btn-play" href="https://connect4-app.onrender.com/">
+          <span class="flash"></span>
+          Entrer dans l'arène
+        </a>
+      </div>
+    </article>
+
+    <article class="card" style="--card-accent: var(--ki-gold); --card-bg: url('assets/card_motus.png');">
+      <div class="card-body">
+        <span class="card-kicker">Défi n°2</span>
+        <div class="card-icon">🔤⚡</div>
+        <h2>Motus</h2>
+        <p class="desc">Devine le mot secret en un minimum d'essais. Grille bonus, boules d'énergie et duel de scores.</p>
+        <div class="meta">
+          <span class="tag">Duel ou solo</span>
+          <span class="tag">Vocabulaire</span>
+        </div>
+        <a class="btn-play" href="https://motus-multiplayer.onrender.com/">
+          <span class="flash"></span>
+          Entrer dans l'arène
+        </a>
+      </div>
+    </article>
+
+    <article class="card" style="--card-accent: var(--saiyan-blue); --card-bg: url('assets/card_pendu.png');">
+      <div class="card-body">
+        <span class="card-kicker">Défi n°3</span>
+        <div class="card-icon">🪢🎯</div>
+        <h2>Pendu</h2>
+        <p class="desc">Trouve le mot lettre par lettre avant que la figure ne se complète. Scène 3D animée à chaque erreur.</p>
+        <div class="meta">
+          <span class="tag">Duel ou solo</span>
+          <span class="tag">3D</span>
+        </div>
+        <a class="btn-play" href="https://pendu-multiplayer.onrender.com/">
+          <span class="flash"></span>
+          Entrer dans l'arène
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="divider"></div>
+    Salle d'entraînement — mise à jour continue
+  </footer>
+</div>
+
+<script>
+  // Particules de Ki generees en JS pour varier position/duree/taille sans
+  // alourdir le CSS (nombre de particules adapte a la largeur d'ecran).
+  (function initParticles() {
+    const wrap = document.getElementById('kiParticles');
+    const count = window.innerWidth < 640 ? 14 : 26;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'ki-particle';
+      const size = 3 + Math.random() * 5;
+      p.style.setProperty('--size', size + 'px');
+      p.style.setProperty('--x', Math.random() * 100 + '%');
+      p.style.setProperty('--dur', (7 + Math.random() * 8) + 's');
+      p.style.setProperty('--delay', (Math.random() * 10) + 's');
+      wrap.appendChild(p);
+    }
+  })();
+
+  // Image de fond de la scene (genere ComfyUI) -- appliquee en JS pour
+  // degrader proprement si le fichier n'est pas encore present (pas de
+  // broken-image visible, juste le gradient CSS de fallback).
+  (function setHallBg() {
+    const el = document.getElementById('bgHall');
+    const img = new Image();
+    img.onload = () => { el.style.setProperty('--bg-hall-url', `url('assets/bg_hall.png')`); };
+    img.src = 'assets/bg_hall.png';
+  })();
+</script>
+
+</body>
+</html>
