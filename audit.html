@@ -1,64 +1,99 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>dbz-arcade-hub &mdash; Audit</title>
-<style>
-:root{--bg:#07090d;--card:#101520;--border:#1f2738;--text:#e2e8f0;--muted:#5a6a80;--accent:#fb923c;}
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit &mdash; dbz-arcade-hub</title>
+<style>:root{--ac:#fb7185;--bg:rgba(234,179,8,0.12);--bc:#eab308}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:15px/1.6 system-ui,Segoe UI,sans-serif;padding:32px;max-width:1000px;margin:0 auto}
-a{color:var(--accent);text-decoration:none}
-header{border-bottom:2px solid var(--accent);padding-bottom:16px;margin-bottom:28px}
-h1{font-size:28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.badge{font-size:13px;padding:3px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border)}
-.stamp{color:var(--muted);font-size:13px;margin-top:6px;font-family:ui-monospace,Consolas,monospace}
-h2{font-size:18px;color:var(--accent);margin:28px 0 12px;border-left:3px solid var(--accent);padding-left:10px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px}
-.card p+p{margin-top:10px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);font-size:14px}
-th{color:var(--muted);font-weight:600}
-.tag{font-size:12px;padding:2px 8px;border-radius:5px;font-weight:600}
-.ok{background:#0d2818;color:#4ade80}.warn{background:#2a230d;color:#fbbf24}.crit{background:#2a0d0d;color:#f87171}
-.eff{font-size:11px;padding:1px 7px;border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);margin-left:8px}
-ol{padding-left:20px}ol li{margin-bottom:14px}
-.imp{color:var(--muted);font-size:13px;display:block;margin-top:3px}
-code{background:var(--bg);padding:1px 6px;border-radius:4px;font-size:13px;color:var(--accent)}
-.commit{font-family:Consolas,monospace;font-size:13px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--border)}
-.commit b{color:var(--text)}
-.flag{background:#2a0d0d;border:1px solid #5a1d1d;color:#f87171;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:14px}
-.back{display:inline-block;margin-bottom:18px;font-size:13px;color:var(--muted)}
-@media(max-width:640px){body{padding:18px}h1{font-size:22px}}
-</style><link rel="stylesheet" href="/static/shared-nav.css">
-<link rel="stylesheet" href="/static/shared-nav-light.css">
-</head><body><div id="app-sidebar"></div>
-<a class="back" href="index.html">&larr; tous les projets</a>
+body{background:#07090d;color:#e2e8f0;font:15px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:32px 20px 80px}
+.wrap{max-width:1080px;margin:0 auto}
+header{border-bottom:1px solid #1f2738;padding-bottom:22px;margin-bottom:30px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.5px;color:#f1f5f9}
+h1 .dot{color:var(--ac)}
+.meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:#5a6a80}
+.badge{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.4px;
+ background:var(--bg);color:var(--bc);border:1px solid var(--bc)}
+.path{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12px;color:#5a6a80}
+section{background:#101520;border:1px solid #1f2738;border-radius:12px;padding:22px 24px;margin-bottom:20px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ac);font-weight:700;margin-bottom:16px;
+ display:flex;align-items:center;gap:9px}
+h2::before{content:'';width:4px;height:15px;background:var(--ac);border-radius:2px;display:inline-block}
+p{color:#b6c2d2;margin-bottom:11px}
+p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:#5a6a80;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:0 12px 9px 0;font-weight:600}
+td{padding:9px 12px 9px 0;border-top:1px solid #1a2130;color:#cbd5e1;vertical-align:top}
+td:first-child{color:#8698ad;white-space:nowrap;width:150px}
+.tag{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:700;white-space:nowrap}
+.ok{background:#0d2f1d;color:#4ade80}.warn{background:#3a2c07;color:#fbbf24}.crit{background:#3d1218;color:#f87171}
+ol.imp{list-style:none;counter-reset:i}
+ol.imp>li{counter-increment:i;position:relative;padding:0 0 18px 44px;margin-bottom:18px;border-bottom:1px solid #1a2130}
+ol.imp>li:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+ol.imp>li::before{content:counter(i);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:8px;
+ background:#161d2c;border:1px solid #263149;color:var(--ac);font-weight:700;font-size:13px;display:flex;
+ align-items:center;justify-content:center}
+.ititle{font-weight:650;color:#f1f5f9;font-size:15px;margin-bottom:6px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eff{font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:.6px}
+.S{background:#0d2f1d;color:#4ade80}.M{background:#3a2c07;color:#fbbf24}.L{background:#3d1218;color:#f87171}
+.why{color:#93a3b8;font-size:14px}
+ul.commits{list-style:none;font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:13px}
+ul.commits li{padding:7px 0;border-top:1px solid #1a2130;color:#a9b8cb;display:flex;gap:12px}
+ul.commits li:first-child{border-top:0}
+.hash{color:var(--ac);flex-shrink:0}
+.dirty{background:#12161f;border:1px solid #232c3d;border-radius:8px;padding:12px 14px;margin-top:14px;
+ font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#8698ad;white-space:pre-wrap;line-height:1.7}
+.alert{border-left:3px solid #f87171;background:#1a1013;padding:12px 16px;border-radius:0 8px 8px 0;margin-top:14px;color:#fca5a5;font-size:14px}
+.alert b{color:#f87171}
+footer{margin-top:38px;text-align:center;color:#41506a;font-size:12px}
+a{color:var(--ac)}
+@media(max-width:640px){body{padding:20px 14px 60px}h1{font-size:23px}section{padding:18px 16px}td:first-child{width:auto}}
+</style></head>
+<body><div class="wrap">
 <header>
-<h1>dbz-arcade-hub <span class="badge">&#128993; R&eacute;cent</span></h1>
-<div class="stamp">Audit expert &mdash; 2026-07-31 11:35 CEST &middot; D:\Dev\perso\dbz-arcade-hub &middot; dernier commit 2026-07-14 17:18 &middot; branche <code>main</code> &middot; 1 fichier(s) non commit&eacute;(s)</div>
+ <h1>dbz-arcade-hub<span class="dot">.</span></h1>
+ <div class="meta">
+   <span class="badge">&#128993; R&Eacute;CENT</span>
+   <span>Audit du <b>2026-08-01 16:20 CEST</b></span>
+   <span>&middot;</span>
+   <span>1 commit, il y a 18 jours</span>
+ </div>
+ <div class="meta"><span class="path">D:\Dev\perso\dbz-arcade-hub</span></div>
 </header>
 
-<h2>Stack technique</h2>
-<div class="card"><table><tr><th>Couche</th><th>Technologie</th><th>Statut</th></tr>
-<tr><td>Format</td><td>Site statique &mdash; un seul <code>index.html</code> plus <code>assets/</code></td><td><span class="tag ok">&#10003; ok</span></td></tr>
-<tr><td>H&eacute;bergement</td><td>GitHub Pages</td><td><span class="tag ok">&#10003; ok</span></td></tr>
-<tr><td>Contenu</td><td>Hub vers trois jeux : Puissance 4, Motus, Pendu</td><td><span class="tag ok">&#10003; ok</span></td></tr>
-<tr><td>D&eacute;pendances</td><td>Aucune &mdash; pas de build, pas de gestionnaire de paquets</td><td><span class="tag ok">&#10003; ok</span></td></tr>
-<tr><td>Liens</td><td>Pointe vers des services h&eacute;berg&eacute;s ailleurs (Render, tailnet)</td><td><span class="tag warn">&#9888; d&eacute;pendance externe</span></td></tr>
-<tr><td>Historique</td><td>Un seul commit</td><td><span class="tag warn">&#9888; pas d'it&eacute;ration</span></td></tr>
-</table></div>
-<h2>Ce qui est en place</h2>
-<div class="card"><p>Page d'accueil statique &agrave; th&egrave;me Dragon Ball qui rassemble les trois jeux multijoueurs du portefeuille. Zero d&eacute;pendance, zero build, un fichier HTML et un dossier d'assets, servi par GitHub Pages. Pour cet usage, c'est exactement le bon niveau de complexit&eacute; &mdash; toute couche suppl&eacute;mentaire serait de la sur-ing&eacute;nierie.</p>
-<p>La fragilit&eacute; est ailleurs : le hub est une fa&ccedil;ade sur trois services h&eacute;berg&eacute;s s&eacute;par&eacute;ment (pendu et motus tournent en FastAPI, potentiellement sur Render ou sur le tailnet). Si l'un tombe ou change d'adresse, le hub affiche un lien mort sans le savoir.</p>
-<p>Un seul commit depuis la cr&eacute;ation : le projet est stable par nature, mais aucun m&eacute;canisme ne relie son contenu &agrave; l'&eacute;tat r&eacute;el des jeux qu'il r&eacute;f&eacute;rence.</p></div>
-<h2>Futur probable (2-4 semaines)</h2>
-<div class="card"><p>Peu d'&eacute;volution attendue sur le hub lui-m&ecirc;me. Les changements viendront des jeux : si l'un d'eux change d'h&eacute;bergement, le hub devra suivre. C'est pr&eacute;cis&eacute;ment le sc&eacute;nario qui casse silencieusement.</p>
-<p>L'ajout d'un quatri&egrave;me jeu (checkers, connect4) est le seul motif plausible de modification.</p></div>
-<h2>5 am&eacute;liorations prioritaires</h2>
-<div class="card"><ol><li><b>Contr&ocirc;le de disponibilit&eacute; des jeux li&eacute;s</b><span class="eff">S</span><span class="imp">Trois liens pointent vers des services externes. Un <code>fetch</code> c&ocirc;t&eacute; client avec une pastille verte ou grise dit imm&eacute;diatement si le jeu est joignable, au lieu de laisser l'utilisateur d&eacute;couvrir une page morte apr&egrave;s le clic.</span></li>
-<li><b>Centraliser les URL dans un fichier de configuration</b><span class="eff">S</span><span class="imp">Les adresses sont probablement en dur dans le HTML. Quand un jeu change d'h&eacute;bergement, il faut &eacute;diter le balisage. Un petit objet JSON en t&ecirc;te de page rend la mise &agrave; jour triviale et permet de la scripter.</span></li>
-<li><b>Ajouter checkers et connect4 au hub</b><span class="eff">S</span><span class="imp">Deux jeux jouables du portefeuille (Puissance 4 en version web autonome, dames en Next.js) ne sont pas r&eacute;f&eacute;renc&eacute;s. Le hub n'a de valeur que s'il est exhaustif ; incomplet, il pousse &agrave; garder des marque-pages &agrave; c&ocirc;t&eacute;.</span></li>
-<li><b>V&eacute;rifier le poids des assets</b><span class="eff">S</span><span class="imp">Un hub &agrave; th&egrave;me DBZ charge probablement des images lourdes. Sur mobile en 4G, une page d'accueil de plusieurs m&eacute;gaoctets annule l'int&eacute;r&ecirc;t d'un site statique. Compresser en WebP et pr&eacute;ciser les dimensions.</span></li>
-<li><b>Commiter l'<code>audit.html</code> non suivi</b><span class="eff">S</span><span class="imp">Le fichier d'audit g&eacute;n&eacute;r&eacute; est non suivi &agrave; la racine. Sur un d&eacute;p&ocirc;t servi par GitHub Pages, il faut d&eacute;cider s'il doit &ecirc;tre public ou ignor&eacute; &mdash; il d&eacute;crit l'infrastructure interne.</span></li></ol></div>
-<h2>Derniers commits</h2>
-<div class="card"><div class="commit"><b>25e7bab</b> feat: hub arcade DBZ (Puissance4/Motus/Pendu) - version statique GitHub Pages</div></div>
-<script src="/static/shared-nav.js" defer></script>
-</body></html>
+<section><h2>Stack technique</h2>
+<table><thead><tr><th>Couche</th><th>Technologie</th><th>Statut</th></tr></thead><tbody>
+<tr><td>Format</td><td>Site statique - index.html + assets/</td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Hebergement</td><td>GitHub Pages</td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Role</td><td>Hub vers Puissance 4, Motus et Pendu</td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Build</td><td>Aucun - HTML direct</td><td><span class="tag ok">MINCE</span></td></tr>
+<tr><td>Liens</td><td>Pointent vers des services heberges ailleurs</td><td><span class="tag warn">FRAGILE</span></td></tr>
+</tbody></table></section>
+
+<section><h2>Ce qui est en place</h2>
+<p>Le hub est un fichier index.html et un dossier d'assets, publie sur GitHub Pages. Sa fonction est purement d'aiguillage : reunir sous une facade Dragon Ball les trois jeux multijoueurs developpes separement (Puissance 4, Motus, Pendu).</p>
+<p>C'est le bon niveau de complexite pour ce que ca fait. Aucun build, aucune dependance, aucun serveur : le hub ne peut pas tomber en panne autrement qu'en meme temps que GitHub Pages.</p>
+<p>Sa fragilite est entierement externe : les jeux vers lesquels il pointe tournent sur des serveurs locaux ou des hebergements a duree de vie incertaine. Un lien mort transforme le hub en vitrine cassee sans que rien cote hub n'ait change.</p>
+<p>Un seul commit depuis la creation : le projet est fini au sens ou il fait ce qu'on lui demande.</p>
+
+<div class="dirty">git status &mdash; arbre de travail propre</div>
+</section>
+
+<section><h2>Futur probable &mdash; 2 &agrave; 4 semaines</h2>
+<p>Probable ajout de nouveaux jeux au fur et a mesure qu'ils sont produits, et rien d'autre.</p>
+<p>Le risque a moyen terme est l'obsolescence silencieuse des liens plutot qu'une evolution du hub lui-meme.</p>
+</section>
+
+<section><h2>5 am&eacute;liorations prioritaires</h2>
+<ol class="imp">
+<li><div class="ititle">Verifier les liens vers les jeux <span class="eff S">S</span></div><div class="why">Le hub pointe vers trois jeux heberges ailleurs, sur des serveurs dont la duree de vie n'est pas garantie. Un lien mort donne l'impression que tout le hub est abandonne. Un test manuel des trois cibles, ou un simple script de verification, evite de decouvrir la panne par un membre de la famille.</div></li>
+<li><div class="ititle">Indiquer l'etat de disponibilite de chaque jeu <span class="eff S">S</span></div><div class="why">Un jeu qui necessite un serveur local demarre ne fonctionne pas depuis l'exterieur. Sans indication, l'utilisateur clique, attend, et conclut que c'est casse. Une mention explicite - disponible en ligne, ou necessite le PC de la maison allume - fixe l'attente correctement.</div></li>
+<li><div class="ititle">Adapter le hub aux petits ecrans <span class="eff S">S</span></div><div class="why">Les jeux vises sont joues sur telephone, en famille. Si la page d'entree n'est pas confortable sur mobile, c'est le premier obstacle avant meme d'atteindre un jeu. Une passe responsive sur un seul fichier HTML est du travail court a fort effet.</div></li>
+<li><div class="ititle">Documenter la procedure de publication <span class="eff S">S</span></div><div class="why">Un seul commit signifie qu'aucune routine de mise a jour n'est etablie. Dans six mois, ajouter un quatrieme jeu demandera de retrouver comment le site est publie. Trois lignes de README fixent la procedure.</div></li>
+<li><div class="ititle">Alleger les assets <span class="eff S">S</span></div><div class="why">Un hub statique doit s'afficher instantanement, y compris en 4G. Des images non compressees sont le seul moyen de rater cet objectif sur une page sans code. Une passe de compression garantit le seul critere de qualite qui compte ici.</div></li>
+</ol></section>
+
+<section><h2>Derniers commits</h2>
+<ul class="commits"><li><span class="hash">25e7bab</span><span>feat: hub arcade DBZ (Puissance4/Motus/Pendu) - version statique GitHub Pages</span></li></ul>
+</section>
+
+<footer>Audit g&eacute;n&eacute;r&eacute; le 2026-08-01 16:20 CEST &middot; daily-projects-audit</footer>
+</div></body></html>
